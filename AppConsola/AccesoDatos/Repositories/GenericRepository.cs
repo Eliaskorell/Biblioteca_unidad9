@@ -1,6 +1,7 @@
 ﻿using AccesoDatos.Data;
 using Microsoft.EntityFrameworkCore;
 
+
 namespace AccesoDatos.Repositories
 {
     public class GenericRepository<T> : IGenericRepository<T> where T : class

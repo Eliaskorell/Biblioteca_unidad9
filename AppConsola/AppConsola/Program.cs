@@ -2,7 +2,8 @@
 using AccesoDatos.Repositories;
 
 // 1. Instanciamos el repositorio.
-IGenericRepository<Usuario> usuarioRepository = new GenericRepository<Usuario>();
+IGenericRepository<Autor> autorRepository = new GenericRepository<Autor>();
+IGenericRepository<Libro> libroRepository = new GenericRepository<Libro>();
 
 bool continuar = true;
 
@@ -13,10 +14,9 @@ while (continuar)
     Console.WriteLine("=================================================");
     Console.WriteLine();
     Console.WriteLine("1. Agregar usuario (Alta)");
-    Console.WriteLine("2. Modificar usuario (Modificación)");
-    Console.WriteLine("3. Eliminar usuario (Baja)");
-    Console.WriteLine("4. Ver todos los usuarios");
-    Console.WriteLine("5. Salir");
+    Console.WriteLine("2. Agregar libro (Alta)");
+    Console.WriteLine("3. Ver libro (Ver)");
+    Console.WriteLine("0. Salir");
     Console.WriteLine();
 
     Console.Write("Seleccione una opción: ");
@@ -26,22 +26,18 @@ while (continuar)
     switch (opcion)
     {
         case "1":
-            AltaUsuario();
+            AltaAutor();
             break;
 
         case "2":
-            ModificarUsuario();
+            AltaLibro();
             break;
 
         case "3":
-            BajaUsuario();
+            VerLibro();
             break;
 
-        case "4":
-            VisualizarUsuarios();
-            break;
-
-        case "5":
+        case "0":
             Console.WriteLine("¡Cerrando el sistema de usuarios!");
             continuar = false;
             break;
@@ -53,48 +49,51 @@ while (continuar)
     }
 }
 
-void AltaUsuario()
+void AltaAutor()
 {
-    Console.Write("Ingrese el nombre del usuario: ");
+    Console.Write("Ingrese el nombre del autor: ");
     string name = Console.ReadLine();
 
-    Console.Write("Ingrese el apellido del usuario: ");
+    Console.Write("Ingrese el apellido del autor: ");
     string lastName = Console.ReadLine();
 
-    var nuevoUsuario = new Usuario
+    var nuevoAutor = new Autor
     {
-        Name = name,
-        LastName = lastName
+        Nombre = name,
+        Apellido = lastName
     };
 
-    usuarioRepository.Agregar(nuevoUsuario);
-    Console.WriteLine("Usuario agregado exitosamente.");
+    autorRepository.Agregar(nuevoAutor);
+    Console.WriteLine("Autor agregado exitosamente.");
     PresioneParaContinuar();
 }
 
-void ModificarUsuario()
+void AltaLibro()
 {
-    MostrarListaUsuarios(usuarioRepository);
-    Console.Write("Ingrese el ID del usuario a modificar: ");
+    MostrarListaAutores(autorRepository);
+    Console.Write("Ingrese el ID del autor del libro: ");
 
     if (int.TryParse(Console.ReadLine(), out int id))
     {
-        var usuarioACambiar = usuarioRepository.ObtenerPorId(id);
+        var autorSeleccionado = autorRepository.ObtenerPorId(id);
 
-        if (usuarioACambiar != null)
+        if (autorSeleccionado != null)
         {
-            Console.Write($"Ingrese el nuevo nombre para '{usuarioACambiar.Name}': ");
-            usuarioACambiar.Name = Console.ReadLine();
+            Console.Write($"Ingrese el título del libro: ");
+            string titulo = Console.ReadLine();
 
-            Console.Write($"Ingrese el nuevo apellido para '{usuarioACambiar.LastName}': ");
-            usuarioACambiar.LastName = Console.ReadLine();
+            var nuevoLibro = new Libro
+            {
+                Titulo = titulo,
+                AutorId = id
+            };
 
-            usuarioRepository.Modificar(usuarioACambiar);
-            Console.WriteLine("Usuario actualizado correctamente.");
+            libroRepository.Agregar(nuevoLibro);
+            Console.WriteLine("Libro agregado exitosamente.");
         }
         else
         {
-            Console.WriteLine("No se encontró ningún usuario con ese ID.");
+            Console.WriteLine("No se encontró ningún autor con ese ID.");
         }
     }
     else
@@ -104,15 +103,23 @@ void ModificarUsuario()
     PresioneParaContinuar();
 }
 
-void BajaUsuario()
+void VerLibro()
 {
-    MostrarListaUsuarios(usuarioRepository);
-    Console.Write("Ingrese el ID del usuario a eliminar: ");
+    MostrarListaLibros(libroRepository);
+    Console.Write("Ingrese el ID del libro a ver: ");
 
     if (int.TryParse(Console.ReadLine(), out int id))
     {
-        usuarioRepository.Eliminar(id);
-        Console.WriteLine("Proceso de eliminación finalizado.");
+        var libro = libroRepository.ObtenerPorId(id);
+        if (libro != null)
+        {
+            Console.WriteLine($"Título: {libro.Titulo}");
+            Console.WriteLine($"Autor ID: {libro.AutorId}");
+        }
+        else
+        {
+            Console.WriteLine("No se encontró ningún libro con ese ID.");
+        }
     }
     else
     {
@@ -121,26 +128,31 @@ void BajaUsuario()
     PresioneParaContinuar();
 }
 
-void VisualizarUsuarios()
+void MostrarListaLibros(IGenericRepository<Libro> libroRepository)
 {
-    MostrarListaUsuarios(usuarioRepository);
+    throw new NotImplementedException();
+}
+
+void VisualizarAutores()
+{
+    MostrarListaAutores(autorRepository);
     PresioneParaContinuar();
 }
 
-void MostrarListaUsuarios(IGenericRepository<Usuario> repository)
+void MostrarListaAutores(IGenericRepository<Autor> repository)
 {
     Console.WriteLine("--- LISTADO ACTUAL EN BASE DE DATOS ---");
-    var usuarios = repository.ObtenerTodos();
+    var autores = repository.ObtenerTodos();
 
-    if (!usuarios.Any())
+    if (!autores.Any())
     {
         Console.WriteLine("[La tabla está vacía]");
     }
     else
     {
-        foreach (var u in usuarios)
+        foreach (var a in autores)
         {
-            Console.WriteLine($"ID: {u.Id} | Nombre: {u.Name} {u.LastName}");
+            Console.WriteLine($"ID: {a.Id} | Nombre: {a.Nombre} {a.Apellido}");
         }
     }
     Console.WriteLine("---------------------------------------");

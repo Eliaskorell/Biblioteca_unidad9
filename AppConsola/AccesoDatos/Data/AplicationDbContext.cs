@@ -1,11 +1,15 @@
-﻿using Microsoft.EntityFrameworkCore;
+﻿using System;
+using System.Collections.Generic;
+using System.Text;
 using AccesoDatos.Models;
+using Microsoft.EntityFrameworkCore;
 
 namespace AccesoDatos.Data
 {
     public class AplicationDbContext : DbContext
     {
-        public DbSet<Usuario> Usuario { get; set; }
+        public DbSet<Autor> Autores { get; set; }
+        public DbSet<Libro> Libros { get; set; }
 
         protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
         {
