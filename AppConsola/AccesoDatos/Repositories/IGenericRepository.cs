@@ -11,6 +11,7 @@ namespace AccesoDatos.Repositories
     {
         void Agregar(T entidad);
         List<T> ObtenerTodos();
+        List<T> ObtenerTodosCon(string propiedadRelacionada);
         T ObtenerPorId(int id);
         void Eliminar(object id);     
         void Modificar(T entidad);

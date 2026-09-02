@@ -18,6 +18,13 @@ namespace AccesoDatos.Repositories
         {
             return _context.Set<T>().AsNoTracking().ToList();
         }
+        public List<T> ObtenerTodosCon(string propiedadRelacionada)
+        {
+            return _context.Set<T>()
+                .Include(propiedadRelacionada)
+                .AsNoTracking()
+                .ToList();
+        }
 
         // 2. ALTA (INSERT), es decir, se agrega un registro en la tabla de la base de datos.
         public void Agregar(T entidad)

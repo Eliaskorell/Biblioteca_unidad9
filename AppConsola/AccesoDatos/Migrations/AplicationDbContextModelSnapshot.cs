@@ -35,16 +35,37 @@ namespace AccesoDatos.Migrations
                     b.ToTable("Autores");
                 });
 
+            modelBuilder.Entity("AccesoDatos.Models.Categoria", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Nombre")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Categorias");
+                });
+
             modelBuilder.Entity("AccesoDatos.Models.Libro", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("INTEGER");
 
+                    b.Property<bool>("Activo")
+                        .HasColumnType("INTEGER");
+
                     b.Property<int>("AnioPublicacion")
                         .HasColumnType("INTEGER");
 
                     b.Property<int>("AutorId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int?>("CategoriaId")
                         .HasColumnType("INTEGER");
 
                     b.Property<string>("Titulo")
@@ -54,6 +75,8 @@ namespace AccesoDatos.Migrations
                     b.HasKey("Id");
 
                     b.HasIndex("AutorId");
+
+                    b.HasIndex("CategoriaId");
 
                     b.ToTable("Libros");
                 });
@@ -66,10 +89,21 @@ namespace AccesoDatos.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
+                    b.HasOne("AccesoDatos.Models.Categoria", "Categoria")
+                        .WithMany("Libros")
+                        .HasForeignKey("CategoriaId");
+
                     b.Navigation("Autor");
+
+                    b.Navigation("Categoria");
                 });
 
             modelBuilder.Entity("AccesoDatos.Models.Autor", b =>
+                {
+                    b.Navigation("Libros");
+                });
+
+            modelBuilder.Entity("AccesoDatos.Models.Categoria", b =>
                 {
                     b.Navigation("Libros");
                 });
