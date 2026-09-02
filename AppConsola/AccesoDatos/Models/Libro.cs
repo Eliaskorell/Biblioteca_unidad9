@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Text;
+using AccesoDatos.Models;
 
 namespace AccesoDatos.Models
 {
@@ -12,3 +13,5 @@ namespace AccesoDatos.Models
         public Autor Autor { get; set; } = null!;
     }
 }
+
+

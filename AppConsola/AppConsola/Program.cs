@@ -1,9 +1,12 @@
 ﻿using AccesoDatos.Models;
 using AccesoDatos.Repositories;
+using AccesoDatos.Models;
 
 // 1. Instanciamos el repositorio.
 IGenericRepository<Autor> autorRepository = new GenericRepository<Autor>();
 IGenericRepository<Libro> libroRepository = new GenericRepository<Libro>();
+
+
 
 bool continuar = true;
 
@@ -16,6 +19,8 @@ while (continuar)
     Console.WriteLine("1. Agregar usuario (Alta)");
     Console.WriteLine("2. Agregar libro (Alta)");
     Console.WriteLine("3. Ver libro (Ver)");
+    Console.WriteLine("4. Modificar autores (Modificar)");
+    Console.WriteLine("5. Modificar el nombre de un libro o eliminarlo.");
     Console.WriteLine("0. Salir");
     Console.WriteLine();
 
@@ -35,6 +40,14 @@ while (continuar)
 
         case "3":
             VerLibro();
+            break;
+
+        case "4":
+            ModificarAutor();
+            break;
+
+        case"5":
+            ModificarLibro_eliminarlo();
             break;
 
         case "0":
@@ -128,6 +141,40 @@ void VerLibro()
     PresioneParaContinuar();
 }
 
+void ModificarAutor()
+{
+    MostrarListaAutores(autorRepository);
+    Console.Write("Ingrese el ID del autor a modificar: ");
+
+    if (int.TryParse(Console.ReadLine(), out int id))
+    {
+        var autor = autorRepository.ObtenerPorId(id);
+        if (autor != null)
+        {
+            Console.Write("Ingrese el nuevo nombre del autor: ");
+            string name = Console.ReadLine();
+
+            Console.Write("Ingrese el nuevo apellido del autor: ");
+            string lastName = Console.ReadLine();
+
+            autor.Nombre = name;
+            autor.Apellido = lastName;
+
+            autorRepository.Actualizar(autor);
+            Console.WriteLine("Autor modificado exitosamente.");
+        }
+        else
+        {
+            Console.WriteLine("No se encontró ningún autor con ese ID.");
+        }
+    }
+    else
+    {
+        Console.WriteLine("ID inválido.");
+    }
+    PresioneParaContinuar();
+}
+
 void MostrarListaLibros(IGenericRepository<Libro> libroRepository)
 {
     throw new NotImplementedException();
@@ -136,6 +183,45 @@ void MostrarListaLibros(IGenericRepository<Libro> libroRepository)
 void VisualizarAutores()
 {
     MostrarListaAutores(autorRepository);
+    PresioneParaContinuar();
+}
+void ModificarLibro_eliminarlo()
+{
+    MostrarListaLibros(libroRepository);
+    Console.WriteLine("Seleccione una opción:");
+    Console.WriteLine("1. Modificar libro");
+    Console.WriteLine("2. Eliminar libro");
+    int opcion = int.Parse(Console.ReadLine());
+    Console.Write("Ingrese el ID del libro a " + (opcion == 1 ? "modificar" : "eliminar") + ": ");
+
+    if (int.TryParse(Console.ReadLine(), out int id))
+    {
+        var libro = libroRepository.ObtenerPorId(id);
+        if (libro != null)
+        {
+            if (opcion == 1)
+            {
+                Console.Write("Ingrese el nuevo título del libro: ");
+                string titulo = Console.ReadLine();
+                libro.Titulo = titulo;
+                libroRepository.Actualizar(libro);
+            }
+            else
+            {
+                libroRepository.Eliminar(libro);
+                Console.WriteLine("Libro eliminado exitosamente.");
+            }
+            Console.WriteLine("Libro modificado exitosamente.");
+        }
+        else
+        {
+            Console.WriteLine("No se encontró ningún libro con ese ID.");
+        }
+    }
+    else
+    {
+        Console.WriteLine("ID inválido.");
+    }
     PresioneParaContinuar();
 }
 
@@ -165,3 +251,4 @@ void PresioneParaContinuar()
     Console.ReadKey();
     Console.Clear();
 }
+
