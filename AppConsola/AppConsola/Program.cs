@@ -1,6 +1,5 @@
 ﻿using AccesoDatos.Data;
 using AccesoDatos.Models;
-using AccesoDatos.Models;
 using AccesoDatos.Repositories;
 
 // 1. Instanciamos el repositorio.
@@ -18,13 +17,14 @@ while (continuar)
     Console.WriteLine("\tGestión de Usuarios");
     Console.WriteLine("=================================================");
     Console.WriteLine();
-    Console.WriteLine("1. Agregar usuario (Alta)");
-    Console.WriteLine("2. Agregar categoría (Alta)");
-    Console.WriteLine("3. Agregar libro (Alta)");
-    Console.WriteLine("4. Ver libro (Ver)");
-    Console.WriteLine("5. Ver categorías (Ver)");
-    Console.WriteLine("6. Modificar autores (Modificar)");
-    Console.WriteLine("7. Modificar el nombre de un libro o eliminarlo.");
+    Console.WriteLine("1. Alta Autor");
+    Console.WriteLine("2. Alta Categoría");
+    Console.WriteLine("3. Alta Libro");
+    Console.WriteLine("4. Ver Autores");
+    Console.WriteLine("5. Ver categorías");
+    Console.WriteLine("6. Ver Libros");
+    Console.WriteLine("7. Modificar Libro");
+    Console.WriteLine("8. Eliminar Libro");
     Console.WriteLine("0. Salir");
     Console.WriteLine();
 
@@ -46,7 +46,7 @@ while (continuar)
             break;
 
         case "4":
-            VerLibro();
+            VisualizarAutores();
             break;
 
         case "5":
@@ -54,11 +54,16 @@ while (continuar)
             break;
 
         case "6":
-            ModificarAutor();
+            MostrarListaLibros(libroRepository);
+            PresioneParaContinuar();
             break;
 
-        case"7":
-            ModificarLibro_eliminarlo();
+        case "7":
+            ModificarLibro();
+            break;
+
+        case "8":
+            EliminarLibro();
             break;
 
         case "0":
@@ -189,31 +194,6 @@ void AltaLibro()
 
     PresioneParaContinuar();
 }
-void VerLibro()
-{
-    MostrarListaLibros(libroRepository);
-    Console.Write("Ingrese el ID del libro a ver: ");
-
-    if (int.TryParse(Console.ReadLine(), out int id))
-    {
-        var libro = libroRepository.ObtenerPorId(id);
-        if (libro != null)
-        {
-            Console.WriteLine($"Título: {libro.Titulo}");
-            Console.WriteLine($"Autor ID: {libro.AutorId}");
-        }
-        else
-        {
-            Console.WriteLine("No se encontró ningún libro con ese ID.");
-        }
-    }
-    else
-    {
-        Console.WriteLine("ID inválido.");
-    }
-    PresioneParaContinuar();
-}
-
 void ModificarAutor()
 {
     MostrarListaAutores(autorRepository);
@@ -252,7 +232,10 @@ void MostrarListaLibros(IGenericRepository<Libro> libroRepository)
 {
     Console.WriteLine("--- LISTADO DE LIBROS ---");
 
-    var libros = libroRepository.ObtenerTodosCon("Autor");
+    var libros = libroRepository
+    .ObtenerTodosCon("Autor")
+    .Where(libro => libro.Activo)
+    .ToList();
 
     if (!libros.Any())
     {
@@ -282,17 +265,11 @@ void VerCategorias()
     MostrarListaCategorias(categoriaRepository);
     PresioneParaContinuar();
 }
-void ModificarLibro_eliminarlo()
+void ModificarLibro()
 {
     MostrarListaLibros(libroRepository);
 
-    Console.WriteLine("Seleccione una opción:");
-    Console.WriteLine("1. Modificar libro");
-    Console.WriteLine("2. Eliminar libro");
-
-    int opcion = int.Parse(Console.ReadLine());
-
-    Console.Write("Ingrese el ID del libro: ");
+    Console.Write("Ingrese el ID del libro a modificar: ");
 
     if (int.TryParse(Console.ReadLine(), out int id))
     {
@@ -300,27 +277,43 @@ void ModificarLibro_eliminarlo()
 
         if (libro != null)
         {
-            if (opcion == 1)
-            {
-                Console.Write("Ingrese el nuevo título del libro: ");
-                string titulo = Console.ReadLine();
+            Console.Write("Ingrese el nuevo título del libro: ");
+            string titulo = Console.ReadLine();
 
-                libro.Titulo = titulo;
-                libroRepository.Modificar(libro);
+            libro.Titulo = titulo;
 
-                Console.WriteLine("Libro modificado exitosamente.");
-            }
-            else if (opcion == 2)
-            {
-                libro.Activo = false;
-                libroRepository.Modificar(libro);
+            libroRepository.Modificar(libro);
 
-                Console.WriteLine("Libro eliminado lógicamente.");
-            }
-            else
-            {
-                Console.WriteLine("Opción inválida.");
-            }
+            Console.WriteLine("Libro modificado exitosamente.");
+        }
+        else
+        {
+            Console.WriteLine("No se encontró ningún libro con ese ID.");
+        }
+    }
+    else
+    {
+        Console.WriteLine("ID inválido.");
+    }
+
+    PresioneParaContinuar();
+}
+void EliminarLibro()
+{
+    MostrarListaLibros(libroRepository);
+
+    Console.Write("Ingrese el ID del libro a eliminar: ");
+
+    if (int.TryParse(Console.ReadLine(), out int id))
+    {
+        var libro = libroRepository.ObtenerPorId(id);
+
+        if (libro != null)
+        {
+            libro.Activo = false;
+            libroRepository.Modificar(libro);
+
+            Console.WriteLine("Libro eliminado lógicamente.");
         }
         else
         {
